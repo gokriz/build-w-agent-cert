@@ -1,6 +1,13 @@
 import { isValidObjectId, Types } from 'mongoose';
 import { Activity, Team, User, Workout } from '../models/index.js';
 
+const activityPointFactors: Record<string, number> = {
+  run: 2,
+  cycle: 1.5,
+  strength: 1.5,
+  walk: 1,
+};
+
 function httpError(status: number, message: string) {
   return Object.assign(new Error(message), { status });
 }
@@ -17,7 +24,7 @@ function requiredString(record: Record<string, unknown>, key: string) {
   if (typeof value !== 'string' || value.trim().length === 0) {
     throw httpError(400, `${key} is required`);
   }
-  return value.trim();
+  return value;
 }
 
 function positiveNumber(record: Record<string, unknown>, key: string) {
@@ -33,6 +40,10 @@ function validObjectId(value: string) {
     throw httpError(400, 'Invalid object id');
   }
   return value;
+}
+
+function activityPoints(type: string, minutes: number) {
+  return Math.round(minutes * (activityPointFactors[type] ?? 1));
 }
 
 export async function listActivities() {
@@ -54,7 +65,7 @@ export async function createActivity(input: unknown) {
     team: teamId,
     type,
     minutes,
-    points: minutes,
+    points: activityPoints(type, minutes),
     occurredAt: new Date(),
   });
   return activity.toObject();

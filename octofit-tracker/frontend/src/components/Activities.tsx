@@ -1,10 +1,16 @@
+import { useCallback } from 'react';
+import { getJson } from '../api/client.js';
 import { useApiData } from '../api/useApiData.js';
 import { CapabilityCard } from './CapabilityCard.js';
 
 type Activity = { type: string; minutes: number; points: number };
 
 export default function Activities() {
-  const { data, error, loading } = useApiData<{ activities: Activity[] }>('/api/activities');
+  const load = useCallback(
+    () => getJson<{ activities: Activity[] }>('/api/activities'),
+    [],
+  );
+  const { data, error, loading } = useApiData(load);
   const activities = data?.activities ?? [];
   return (
     <CapabilityCard
